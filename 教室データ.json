@@ -1,0 +1,89 @@
+{
+  "buildings": {
+    "総合": {
+      "name": "総合棟",
+      "short": "総合",
+      "prefix": "総",
+      "buildingNo": "1号館",
+      "roomFormat": "総+3桁（1桁目=階、下2桁=教室番号）",
+      "example": "総301 → 3階01番教室",
+      "floors": [2, 3, 4],
+      "directions": "バスターミナル（EGG DOME）から坂を上り、左手に見える中層の建物です。ソーシャル・イノベーションセンター、キャリアセンター、総合情報センターなどがあります。",
+      "floorMapPattern": "写真/フロアマップ/総合棟/{floor}F.png",
+      "exteriorPhoto": "写真/校舎外観/総合棟.jpg"
+    },
+    "A": {
+      "name": "大教室A棟",
+      "short": "A",
+      "prefix": "A",
+      "buildingNo": "2号館",
+      "roomFormat": "A+3桁（1桁目=階、下2桁=教室番号）",
+      "example": "A101 → 1階01番教室",
+      "floors": [1],
+      "directions": "総合棟の隣にある大ホール棟です。1600人を収容できる大ホールがあり、円形の芝生屋根が特徴的です。",
+      "floorMapPattern": "写真/フロアマップ/大教室A棟/{floor}F.png",
+      "exteriorPhoto": "写真/校舎外観/大教室A棟.jpg"
+    },
+    "社": {
+      "name": "社会学部棟",
+      "short": "社",
+      "prefix": "社",
+      "buildingNo": "4号館・5号館",
+      "roomFormat": "社+3桁（1桁目=階、下2桁=教室番号）",
+      "example": "社408 → 4階08番教室",
+      "floors": [1, 2, 3, 4, 5, 6, 7],
+      "directions": "キャンパス中央の左手側、総合棟の先にある建物です。4号館と5号館が隣接しており、地上11階建ての4号館が目印です。",
+      "floorMapPattern": "写真/フロアマップ/社会学部棟/{floor}F.png",
+      "exteriorPhoto": "写真/校舎外観/社会学部棟.jpg"
+    },
+    "B": {
+      "name": "大教室B棟",
+      "short": "B",
+      "prefix": "B",
+      "buildingNo": "7号館",
+      "roomFormat": "B+3桁（1桁目=階、下2桁=教室番号）",
+      "example": "B301 → 3階01番教室（740人収容）",
+      "floors": [2, 3],
+      "directions": "社会学部棟の近く、キャンパス中央エリアにある大教室棟です。地上3階建てで、2階に460人収容の201・202教室、3階に740人収容の301教室があります。",
+      "floorMapPattern": "写真/フロアマップ/大教室B棟/{floor}F.png",
+      "exteriorPhoto": "写真/校舎外観/大教室B棟.jpg"
+    },
+    "経済": {
+      "name": "経済学部棟",
+      "short": "経済",
+      "prefix": "経済",
+      "buildingNo": "8号館・9号館・10号館",
+      "roomFormat": "経済+3桁（1桁目=階、下2桁=教室番号）",
+      "example": "経済215 → 2階15番教室",
+      "floors": [1, 2, 3],
+      "directions": "キャンパス奥（南東側）のエリアにある建物群です。特徴的な半透明のドーム型屋根がある10号館が大教室エリア、8・9号館には中小教室や教員研究室があります。地上6階地下1階建てです。",
+      "floorMapPattern": "写真/フロアマップ/経済学部棟/{floor}F.png",
+      "exteriorPhoto": "写真/校舎外観/経済学部棟.jpg"
+    },
+    "現福": {
+      "name": "現代福祉学部棟",
+      "short": "現福",
+      "prefix": "現福",
+      "buildingNo": "17号館",
+      "roomFormat": "現福+3桁（1桁目=階、下2桁=教室番号）",
+      "example": "現福211 → 2階11番教室",
+      "floors": [1, 2, 3],
+      "directions": "キャンパスの南西側にある建物です。バスターミナル（EGG DOME）方面から坂を下った先にあります。心理実験室なども併設されています。",
+      "floorMapPattern": "写真/フロアマップ/現代福祉学部棟/{floor}F.png",
+      "exteriorPhoto": "写真/校舎外観/現代福祉学部棟.jpg"
+    },
+    "スポ": {
+      "name": "スポーツ健康学部棟",
+      "short": "スポ",
+      "prefix": "スポ",
+      "buildingNo": "18号館",
+      "roomFormat": "スポ+3桁（1桁目=階、下2桁=教室番号）",
+      "example": "スポ301 → 3階01番教室",
+      "floors": [1, 2, 3, 4, 5],
+      "directions": "キャンパスの南側、現代福祉学部棟の近くにある建物です。体育施設（14・15号館）にも近接しています。",
+      "floorMapPattern": "写真/フロアマップ/スポーツ健康学部棟/{floor}F.png",
+      "exteriorPhoto": "写真/校舎外観/スポーツ健康学部棟.jpg"
+    }
+  },
+  "parseRoom": "教室番号の先頭文字列でbuildings内のprefixとマッチング。「経済」「現福」「スポ」は2文字以上のプレフィックス。「総」「社」「B」「A」は1文字。数字3桁の先頭1桁が階、残り2桁が教室番号。"
+}

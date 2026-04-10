@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>教室案内ナビ - 法政大学多摩</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--orange:#FF6600;--navy:#00205B;--bg:#F5F5F5;--card:#FFF;--text:#333;--sub:#666;--border:#E0E0E0;--radius:12px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Hiragino Sans',Meiryo,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:linear-gradient(135deg,var(--navy) 0%,#003080 100%);color:#FFF;padding:16px 20px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header h1{font-size:18px;font-weight:700;letter-spacing:.5px}
+header p{font-size:11px;color:rgba(255,255,255,.7);margin-top:4px}
+.container{padding:16px;max-width:480px;margin:0 auto}
+.section-label{font-size:13px;font-weight:600;color:var(--navy);margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.section-label::before{content:'';width:3px;height:14px;background:var(--orange);border-radius:2px}
+.input-area{display:flex;gap:8px;margin-bottom:8px}
+.room-input{flex:1;height:48px;border:2px solid var(--border);border-radius:var(--radius);padding:0 16px;font-size:18px;font-weight:600;color:var(--navy);outline:none;transition:border .15s}
+.room-input:focus{border-color:var(--orange)}
+.room-input::placeholder{color:#ccc;font-weight:400}
+.search-btn{height:48px;padding:0 20px;background:var(--orange);color:#FFF;border:none;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.search-btn:active{opacity:.8}
+.hint{font-size:11px;color:var(--sub);margin-bottom:16px}
+
+.result-card{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;margin-bottom:16px}
+.result-header{background:linear-gradient(135deg,var(--navy),#003080);color:#FFF;padding:16px;position:relative}
+.result-header .room-name{font-size:24px;font-weight:700;color:var(--orange)}
+.result-header .building-name{font-size:14px;margin-top:4px;opacity:.9}
+.result-body{padding:16px}
+.info-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-icon{width:32px;height:32px;background:var(--navy);color:#FFF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.info-label{font-size:11px;color:var(--sub)}
+.info-value{font-size:15px;font-weight:600;color:var(--navy)}
+.directions{background:#F0F4FF;border-radius:8px;padding:12px;margin-top:12px;font-size:13px;line-height:1.6;color:var(--text)}
+.photo-section{margin-top:12px}
+.photo-section img{width:100%;border-radius:8px;margin-bottom:8px}
+.photo-label{font-size:11px;color:var(--sub);margin-bottom:4px;font-weight:600}
+.error-msg{text-align:center;padding:40px 20px;color:var(--sub)}
+.error-msg .icon{font-size:48px;margin-bottom:12px}
+.error-msg .msg{font-size:15px;font-weight:500}
+.error-msg .detail{font-size:12px;margin-top:8px;color:#999}
+
+.quick-btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.quick-btn{padding:6px 12px;border:2px solid var(--border);border-radius:20px;background:var(--card);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s}
+.quick-btn:active{background:var(--orange);color:#FFF;border-color:var(--orange)}
+
+.fav-btn{position:absolute;top:12px;right:12px;width:40px;height:40px;border:none;background:rgba(255,255,255,.2);border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.fav-btn.saved{background:var(--orange)}
+
+.facility-list{list-style:none}
+.facility-item{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border-radius:var(--radius);margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer;transition:all .15s}
+.facility-item:active{background:#F0F4FF}
+.facility-icon{width:40px;height:40px;background:var(--orange);color:#FFF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.facility-name{font-size:15px;font-weight:700;color:var(--navy)}
+.facility-detail{font-size:11px;color:var(--sub);margin-top:2px}
+.toggle-header{cursor:pointer;user-select:none}
+.toggle-arrow{font-size:10px;transition:transform .2s;display:inline-block}
+.toggle-arrow.open{transform:rotate(90deg)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>教室案内ナビ</h1>
+<p>法政大学 多摩キャンパス</p>
+</header>
+<div class="container">
+<div class="section-label">教室番号を入力</div>
+<div class="input-area">
+  <input type="text" class="room-input" id="roomInput" placeholder="例: 社408, 経済215, B301">
+  <button class="search-btn" id="searchBtn">検索</button>
+</div>
+<div class="hint">社408, 経済215, B301, 現福211, スポ301, 総201 など</div>
+
+<div id="favSection" style="display:none">
+<div class="section-label">お気に入り</div>
+<div class="quick-btns" id="favBtns"></div>
+</div>
+
+<div class="section-label toggle-header" id="studyToggle">自習スペース <span class="toggle-arrow">&#x25B6;</span></div>
+<ul class="facility-list hidden" id="studyList"></ul>
+
+<div class="section-label toggle-header" id="diningToggle">食堂・カフェテリア <span class="toggle-arrow">&#x25B6;</span></div>
+<ul class="facility-list hidden" id="diningList"></ul>
+
+<div id="resultSection" style="display:none">
+<div class="section-label">検索結果</div>
+<div id="resultArea"></div>
+</div>
+</div>
+
+<script>
+var BUILDINGS = {
+  総合: {
+    name: '総合棟',
+    short: '総合',
+    buildingNo: '1号館',
+    floors: [2,3,4],
+    directions: 'バスターミナル（EGG DOME）から坂を上り、左手に見える中層の建物です。ソーシャル・イノベーションセンター、キャリアセンター、総合情報センターなどがあります。',
+    floorExt: 'png'
+  },
+  A: {
+    name: '大教室A棟',
+    short: 'A',
+    buildingNo: '2号館',
+    floors: [1],
+    directions: '総合棟の隣にある大ホール棟です。1600人を収容できる大ホールがあり、円形の芝生屋根が特徴的です。',
+    floorExt: 'png'
+  },
+  社: {
+    name: '社会学部棟',
+    short: '社',
+    buildingNo: '4号館・5号館',
+    floors: [1,2,3,4,5,6,7],
+    directions: 'キャンパス中央の左手側、総合棟の先にある建物です。4号館と5号館が隣接しており、地上11階建ての4号館が目印です。',
+    floorExt: 'png'
+  },
+  B: {
+    name: '大教室B棟',
+    short: 'B',
+    buildingNo: '7号館',
+    floors: [2,3],
+    directions: '社会学部棟の近く、キャンパス中央エリアにある大教室棟です。地上3階建てで、2階に460人収容の201・202教室、3階に740人収容の301教室があります。',
+    floorExt: 'png'
+  },
+  経済: {
+    name: '経済学部棟',
+    short: '経済',
+    buildingNo: '8号館・9号館・10号館',
+    floors: [1,2,3],
+    directions: 'キャンパス奥（南東側）のエリアにある建物群です。特徴的な半透明のドーム型屋根がある10号館が大教室エリア、8・9号館には中小教室や教員研究室があります。',
+    floorExt: 'png'
+  },
+  現福: {
+    name: '現代福祉学部棟',
+    short: '現福',
+    buildingNo: '17号館',
+    floors: [1,2,3],
+    directions: 'キャンパスの南西側にある建物です。バスターミナル（EGG DOME）方面から坂を下った先にあります。心理実験室なども併設されています。',
+    floorExt: 'png'
+  },
+  スポ: {
+    name: 'スポーツ健康学部棟',
+    short: 'スポ',
+    buildingNo: '18号館',
+    floors: [1,2,3,4,5],
+    directions: 'キャンパスの南側、現代福祉学部棟の近くにある建物です。体育施設（14・15号館）にも近接しています。',
+    floorExt: 'png'
+  }
+};
+
+var QUICK_ROOMS = ['社201','社408','経済112','経済215','B201','B301','現福211','スポ301','総301'];
+
+var DINING = [
+  {
+    name: '食堂A棟',
+    location: '6号館',
+    seats: 'キャンパス北側の食堂',
+    hours: '11:00〜14:00（月〜金）',
+    building: '総合',
+    floor: 1,
+    description: 'キャンパス北側にある食堂です。日替わり定食やカレー、麺類など豊富なメニューがあります。',
+    directions: '総合棟（1号館）の隣、キャンパス北側エリアにあります。'
+  },
+  {
+    name: '食堂B棟',
+    location: '11号館',
+    seats: 'キャンパス南側の食堂',
+    hours: '11:00〜14:00（月〜金）',
+    building: '経済',
+    floor: 1,
+    description: '経済学部棟エリアにある食堂です。弁当販売やカフェテリア方式のメニューを提供しています。',
+    directions: '経済学部棟（8〜10号館）の近く、キャンパス南東エリアにあります。'
+  },
+  {
+    name: 'EGG DOME 売店',
+    location: '16号館（EGG DOME）',
+    seats: 'バスターミナル併設',
+    hours: '営業時間は掲示を確認',
+    building: 'スポ',
+    floor: 1,
+    description: 'バスターミナルに併設された学生文化厚生棟です。売店やラウンジスペースがあります。',
+    directions: 'バスターミナル（正門側）のEGG DOME内にあります。'
+  }
+];
+
+var STUDY_SPACES = [
+  {
+    name: '多摩図書館',
+    location: '3号館',
+    seats: '閲覧席多数・PC利用可',
+    hours: '平日 9:00〜20:00 / 土曜 9:00〜17:00（時期により変動）',
+    building: '総合',
+    floor: 1,
+    description: '多摩キャンパスのメイン図書館です。閲覧席、PC利用席、グループ学習室などがあります。蔵書は社会科学・人文科学分野が充実しています。',
+    directions: 'キャンパス中央エリア、大教室A棟（2号館）の近くにある3号館です。'
+  },
+  {
+    name: '百周年記念館',
+    location: '13号館',
+    seats: '多目的ホール・会議室',
+    hours: '建物開館時間に準ずる',
+    building: 'B',
+    floor: 1,
+    description: '法政大学創立百周年を記念して建てられた施設です。ホールや会議室があり、イベントや講演会に使われます。',
+    directions: 'キャンパス中央の大教室B棟近くにあります。'
+  },
+  {
+    name: '総合情報センター',
+    location: '1号館（総合棟）内',
+    seats: 'PC端末多数',
+    hours: '平日 9:00〜19:00（時期により変動）',
+    building: '総合',
+    floor: 2,
+    description: 'PCを使った自習が可能な施設です。プリンター、スキャナーも利用できます。',
+    directions: '総合棟（1号館）の2階にあります。'
+  },
+  {
+    name: '社会学部棟 ラウンジ',
+    location: '4号館・5号館 各階',
+    seats: 'フリースペース',
+    hours: '建物開館時間に準ずる',
+    building: '社',
+    floor: 1,
+    description: '社会学部棟の各階にあるラウンジスペースです。休憩や軽い自習に利用できます。',
+    directions: '社会学部棟（4号館・5号館）の各階にあります。'
+  }
+];
+
+function parseRoom(input) {
+  var raw = input.trim().replace(/\s+/g, '');
+  if (!raw) return null;
+
+  raw = raw.replace(/[-‐‑–—―]/g, '');
+
+  // 経済 パターン: 経済112, 経済215
+  var keizaiMatch = raw.match(/^経済(\d{3,})$/);
+  if (keizaiMatch) {
+    var digits = keizaiMatch[1];
+    var floor = parseInt(digits.charAt(0));
+    var room = digits.substring(1);
+    return { building: '経済', floor: floor, room: room, display: '経済' + digits, original: input.trim() };
+  }
+
+  // 現福 パターン: 現福211, 現福302
+  var genfukuMatch = raw.match(/^現福(\d{3,})$/);
+  if (genfukuMatch) {
+    var digits = genfukuMatch[1];
+    var floor = parseInt(digits.charAt(0));
+    var room = digits.substring(1);
+    return { building: '現福', floor: floor, room: room, display: '現福' + digits, original: input.trim() };
+  }
+
+  // スポ パターン: スポ301, スポ201
+  var spoMatch = raw.match(/^スポ(\d{3,})$/);
+  if (spoMatch) {
+    var digits = spoMatch[1];
+    var floor = parseInt(digits.charAt(0));
+    var room = digits.substring(1);
+    return { building: 'スポ', floor: floor, room: room, display: 'スポ' + digits, original: input.trim() };
+  }
+
+  // 総 パターン: 総201, 総301
+  var souMatch = raw.match(/^総(\d{3,})$/);
+  if (souMatch) {
+    var digits = souMatch[1];
+    var floor = parseInt(digits.charAt(0));
+    var room = digits.substring(1);
+    return { building: '総合', floor: floor, room: room, display: '総' + digits, original: input.trim() };
+  }
+
+  // 社 パターン: 社408, 社201
+  var shaMatch = raw.match(/^社(\d{3,})$/);
+  if (shaMatch) {
+    var digits = shaMatch[1];
+    var floor = parseInt(digits.charAt(0));
+    var room = digits.substring(1);
+    return { building: '社', floor: floor, room: room, display: '社' + digits, original: input.trim() };
+  }
+
+  // B パターン: B201, B301
+  var bMatch = raw.match(/^[BＢ](\d{3,})$/i);
+  if (bMatch) {
+    var digits = bMatch[1];
+    var floor = parseInt(digits.charAt(0));
+    var room = digits.substring(1);
+    return { building: 'B', floor: floor, room: room, display: 'B' + digits, original: input.trim() };
+  }
+
+  // A パターン: A101
+  var aMatch = raw.match(/^[AＡ](\d{3,})$/i);
+  if (aMatch) {
+    var digits = aMatch[1];
+    var floor = parseInt(digits.charAt(0));
+    var room = digits.substring(1);
+    return { building: 'A', floor: floor, room: room, display: 'A' + digits, original: input.trim() };
+  }
+
+  return null;
+}
+
+function collapseAllLists() {
+  ['studyList', 'diningList'].forEach(function(id) {
+    var list = document.getElementById(id);
+    if (list) list.classList.add('hidden');
+  });
+  ['studyToggle', 'diningToggle'].forEach(function(id) {
+    var toggle = document.getElementById(id);
+    if (toggle) {
+      var arrow = toggle.querySelector('.toggle-arrow');
+      if (arrow) arrow.classList.remove('open');
+    }
+  });
+}
+
+function showResult(html) {
+  collapseAllLists();
+  var section = document.getElementById('resultSection');
+  var area = document.getElementById('resultArea');
+  section.style.display = '';
+  area.innerHTML = html;
+  setTimeout(function() {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function getFavorites() {
+  try {
+    var raw = JSON.parse(localStorage.getItem('favRoomsTama') || '[]');
+    return raw.map(function(item) {
+      if (typeof item === 'string') return { type: 'room', key: item, label: item };
+      return item;
+    });
+  } catch(e) { return []; }
+}
+
+function saveFavorites(favs) {
+  localStorage.setItem('favRoomsTama', JSON.stringify(favs));
+}
+
+function isFavorite(type, key) {
+  return getFavorites().some(function(f) { return f.type === type && f.key === key; });
+}
+
+function toggleFavorite(type, key, label) {
+  var favs = getFavorites();
+  var idx = -1;
+  favs.forEach(function(f, i) { if (f.type === type && f.key === key) idx = i; });
+  if (idx !== -1) {
+    favs.splice(idx, 1);
+  } else {
+    favs.push({ type: type, key: key, label: label });
+  }
+  saveFavorites(favs);
+  renderFavButtons();
+}
+
+function renderFavButtons() {
+  var favs = getFavorites();
+  var section = document.getElementById('favSection');
+  var area = document.getElementById('favBtns');
+  if (favs.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = '';
+  var html = '';
+  favs.forEach(function(fav) {
+    html += '<button class="quick-btn" data-fav-type="' + fav.type + '" data-fav-key="' + fav.key + '">' + fav.label + '</button>';
+  });
+  area.innerHTML = html;
+  area.querySelectorAll('.quick-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var type = this.dataset.favType;
+      var key = this.dataset.favKey;
+      if (type === 'room') {
+        document.getElementById('roomInput').value = key;
+        search();
+      } else if (type === 'study') {
+        showStudyDetail(parseInt(key));
+      } else if (type === 'dining') {
+        showDiningDetail(parseInt(key));
+      }
+    });
+  });
+}
+
+function buildResultHTML(result, bldg) {
+  var floorValid = bldg.floors.indexOf(result.floor) !== -1;
+  var favClass = isFavorite('room', result.display) ? ' saved' : '';
+
+  var html = '<div class="result-card">';
+  html += '<div class="result-header">';
+  html += '<div class="room-name">' + result.display + '</div>';
+  html += '<div class="building-name">' + bldg.name + '（' + bldg.buildingNo + '）</div>';
+  html += '<button class="fav-btn' + favClass + '" data-fav-type="room" data-fav-key="' + result.display + '" data-fav-label="' + result.display + '">&#x2605;</button>';
+  html += '</div>';
+  html += '<div class="result-body">';
+  html += '<div class="info-row"><div class="info-icon">&#x1F3E2;</div><div><div class="info-label">校舎</div><div class="info-value">' + bldg.name + '（' + bldg.buildingNo + '）</div></div></div>';
+  html += '<div class="info-row"><div class="info-icon">&#x1F4CD;</div><div><div class="info-label">階数</div><div class="info-value">' + result.floor + '階</div></div></div>';
+  if (!floorValid) {
+    html += '<div class="info-row"><div class="info-icon" style="background:#E74C3C">!</div><div><div class="info-label">注意</div><div class="info-value" style="color:#E74C3C">' + result.floor + '階に教室フロアはありません（教室階: ' + bldg.floors.join(',') + '階）</div></div></div>';
+  }
+  html += '<div class="directions">' + bldg.directions + '</div>';
+  html += '<div class="photo-section"><div class="photo-label">校舎外観</div>';
+  html += '<img src="写真/校舎外観/' + bldg.name + '.jpg" alt="' + bldg.name + '" onerror="this.style.display=\'none\'"></div>';
+  if (floorValid) {
+    html += '<div class="photo-section"><div class="photo-label">' + result.floor + '階 フロアマップ</div>';
+    html += '<img src="写真/フロアマップ/' + bldg.name + '/' + result.floor + 'F.' + bldg.floorExt + '" alt="' + result.floor + '階フロアマップ" onerror="this.style.display=\'none\'"></div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+
+function attachFavBtn(container) {
+  container.querySelectorAll('.fav-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      toggleFavorite(this.dataset.favType, this.dataset.favKey, this.dataset.favLabel);
+      this.classList.toggle('saved');
+    });
+  });
+}
+
+function search() {
+  var input = document.getElementById('roomInput').value;
+  var result = parseRoom(input);
+
+  if (!result) {
+    showResult('<div class="error-msg"><div class="icon">&#x1F50D;</div><div class="msg">教室番号を認識できませんでした</div><div class="detail">社408, 経済215, B301, 現福211, スポ301 などの形式で入力してください</div></div>');
+    return;
+  }
+
+  var bldg = BUILDINGS[result.building];
+  if (!bldg) {
+    showResult('<div class="error-msg"><div class="icon">&#x26A0;&#xFE0F;</div><div class="msg">対応していない校舎です</div></div>');
+    return;
+  }
+
+  showResult(buildResultHTML(result, bldg));
+  attachFavBtn(document.getElementById('resultArea'));
+}
+
+document.getElementById('searchBtn').addEventListener('click', search);
+document.getElementById('roomInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') search();
+});
+
+// 食堂
+function renderDiningList() {
+  var list = document.getElementById('diningList');
+  var html = '';
+  DINING.forEach(function(d, idx) {
+    html += '<li class="facility-item" data-idx="' + idx + '" data-type="dining">';
+    html += '<div class="facility-icon">&#x1F37D;</div>';
+    html += '<div><div class="facility-name">' + d.name + '</div>';
+    html += '<div class="facility-detail">' + d.location + ' / ' + d.seats + '</div>';
+    html += '<div class="facility-detail">' + d.hours + '</div></div>';
+    html += '</li>';
+  });
+  list.innerHTML = html;
+}
+
+function showDiningDetail(idx) {
+  var d = DINING[idx];
+  var favClass = isFavorite('dining', String(idx)) ? ' saved' : '';
+  var html = '<div class="result-card">';
+  html += '<div class="result-header">';
+  html += '<div class="room-name">' + d.name + '</div>';
+  html += '<div class="building-name">' + d.location + '</div>';
+  html += '<button class="fav-btn' + favClass + '" data-fav-type="dining" data-fav-key="' + idx + '" data-fav-label="' + d.name + '">&#x2605;</button>';
+  html += '</div><div class="result-body">';
+  html += '<div class="info-row"><div class="info-icon">&#x1F37D;</div><div><div class="info-label">営業時間</div><div class="info-value">' + d.hours + '</div></div></div>';
+  html += '<div class="info-row"><div class="info-icon">&#x1F4BA;</div><div><div class="info-label">座席</div><div class="info-value">' + d.seats + '</div></div></div>';
+  html += '<div class="directions">' + d.description + '</div>';
+  html += '<div class="directions" style="margin-top:8px">' + d.directions + '</div>';
+  html += '</div></div>';
+  showResult(html);
+  attachFavBtn(document.getElementById('resultArea'));
+}
+
+// 自習スペース
+function renderStudyList() {
+  var list = document.getElementById('studyList');
+  var html = '';
+  STUDY_SPACES.forEach(function(s, idx) {
+    html += '<li class="facility-item" data-idx="' + idx + '" data-type="study">';
+    html += '<div class="facility-icon">&#x1F4DA;</div>';
+    html += '<div><div class="facility-name">' + s.name + '</div>';
+    html += '<div class="facility-detail">' + s.location + ' / ' + s.seats + '</div>';
+    html += '<div class="facility-detail">' + s.hours + '</div></div>';
+    html += '</li>';
+  });
+  list.innerHTML = html;
+}
+
+function showStudyDetail(idx) {
+  var s = STUDY_SPACES[idx];
+  var favClass = isFavorite('study', String(idx)) ? ' saved' : '';
+  var html = '<div class="result-card">';
+  html += '<div class="result-header">';
+  html += '<div class="room-name">' + s.name + '</div>';
+  html += '<div class="building-name">' + s.location + '</div>';
+  html += '<button class="fav-btn' + favClass + '" data-fav-type="study" data-fav-key="' + idx + '" data-fav-label="' + s.name + '">&#x2605;</button>';
+  html += '</div><div class="result-body">';
+  html += '<div class="info-row"><div class="info-icon">&#x1F552;</div><div><div class="info-label">利用時間</div><div class="info-value">' + s.hours + '</div></div></div>';
+  html += '<div class="info-row"><div class="info-icon">&#x1F4BA;</div><div><div class="info-label">座席・設備</div><div class="info-value">' + s.seats + '</div></div></div>';
+  html += '<div class="directions">' + s.description + '</div>';
+  html += '<div class="directions" style="margin-top:8px">' + s.directions + '</div>';
+  html += '</div></div>';
+  showResult(html);
+  attachFavBtn(document.getElementById('resultArea'));
+}
+
+// トグル
+function setupToggle(toggleId, listId) {
+  document.getElementById(toggleId).addEventListener('click', function() {
+    var list = document.getElementById(listId);
+    var arrow = this.querySelector('.toggle-arrow');
+    list.classList.toggle('hidden');
+    arrow.classList.toggle('open');
+  });
+}
+
+// 施設クリック
+function setupFacilityClicks() {
+  document.querySelectorAll('.facility-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      var idx = parseInt(this.dataset.idx);
+      var type = this.dataset.type;
+      if (type === 'dining') showDiningDetail(idx);
+      else if (type === 'study') showStudyDetail(idx);
+    });
+  });
+}
+
+// URLパラメータ対応（空きコマ教室からの遷移）
+function handleUrlParams() {
+  var params = new URLSearchParams(window.location.search);
+  var room = params.get('room');
+  if (room) {
+    document.getElementById('roomInput').value = room;
+    search();
+  }
+}
+
+// 初期化
+renderDiningList();
+renderStudyList();
+setupToggle('studyToggle', 'studyList');
+setupToggle('diningToggle', 'diningList');
+setupFacilityClicks();
+renderFavButtons();
+handleUrlParams();
+</script>
+</body>
+</html>
